@@ -1,0 +1,21 @@
+port: 7880
+bind_addresses:
+  - ""
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  # Local dev: advertise 127.0.0.1 so the browser connects back to the host.
+  use_external_ip: false
+  node_ip: 127.0.0.1
+redis:
+  address: redis:6379
+# Dev API key/secret. Must match LIVEKIT_API_KEY / LIVEKIT_API_SECRET in server/.env
+# and the s3/egress config in egress.yaml.
+keys:
+  devkey: secret
+# Egress reads jobs off Redis; this enables the room/egress lifecycle.
+# Webhooks (incl. egress_ended) are POSTed to the app server on the host.
+webhook:
+  api_key: devkey
+  urls:
+    - http://host.docker.internal:8787/webhook/livekit

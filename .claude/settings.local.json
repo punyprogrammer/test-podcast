@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(mkdir -p server/src/routes server/src/services server/src/sockets && echo created)",
+      "Bash(node -e \"console.log\\(require\\('./node_modules/livekit-client/package.json'\\).version\\)\")",
+      "Bash(docker compose *)",
+      "Bash(docker version *)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\\\\n\" http://localhost:7880/)",
+      "Bash(node --input-type=module -e ' *)",
+      "Bash(pkill -f \"tsx.*src/index.ts\")",
+      "Bash(docker run *)",
+      "Bash(rm -rf /tmp/eagle-s _verify.ts)",
+      "Bash(lsof -nP -iTCP:8787 -sTCP:LISTEN -t)"
+    ],
+    "additionalDirectories": [
+      "/Users/amardeepganguly/eagle-studio-podcast-recorder/server/src"
+    ]
+  }
+}

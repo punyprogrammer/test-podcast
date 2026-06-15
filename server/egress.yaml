@@ -1,0 +1,17 @@
+# LiveKit Egress config. Coordinates with LiveKit over Redis and uploads
+# recorded files straight to MinIO (S3-compatible). See docs/RECORDING_ARCHITECTURE.md.
+redis:
+  address: redis:6379
+api_key: devkey
+api_secret: secret
+ws_url: ws://livekit:7880
+# Default upload target for all egress jobs (overridable per request).
+s3:
+  access_key: minioadmin
+  secret: minioadmin
+  region: us-east-1
+  bucket: eagle-meet-recordings
+  endpoint: http://minio:9000
+  force_path_style: true
+# Use host Chrome inside the container; insecure flag is fine for local dev.
+insecure: true

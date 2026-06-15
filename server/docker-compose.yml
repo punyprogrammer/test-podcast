@@ -1,0 +1,67 @@
+# Phase 2 infra: LiveKit SFU + Redis + Egress + MinIO (local S3).
+# See docs/RECORDING_ARCHITECTURE.md.
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+  livekit:
+    image: livekit/livekit-server:latest
+    command: --config /etc/livekit.yaml
+    ports:
+      - "7880:7880"        # signaling / API (ws + http)
+      - "7881:7881"        # RTC over TCP
+      - "7882:7882/udp"    # RTC over UDP
+    volumes:
+      - ./livekit.yaml:/etc/livekit.yaml
+    # host.docker.internal lets the webhook reach the API running on the host.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - redis
+
+  egress:
+    image: livekit/egress:latest
+    environment:
+      EGRESS_CONFIG_FILE: /etc/egress.yaml
+    volumes:
+      - ./egress.yaml:/etc/egress.yaml
+    # Egress runs headless Chrome; it needs a larger shm and SYS_ADMIN.
+    shm_size: "1gb"
+    cap_add:
+      - SYS_ADMIN
+    depends_on:
+      - livekit
+      - redis
+      - minio
+
+  minio:                       # local S3-compatible storage
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    # Host ports 9100/9101 (9000/9001 are taken on this host); inside the
+    # docker network MinIO is still reached at minio:9000 by egress.
+    ports:
+      - "9100:9000"            # S3 API
+      - "9101:9001"            # web console
+    volumes:
+      - minio-data:/data
+
+  # One-shot: create the recordings bucket so the app/egress can write to it.
+  createbucket:
+    image: minio/mc
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until (/usr/bin/mc alias set local http://minio:9000 minioadmin minioadmin) do echo 'waiting for minio'; sleep 1; done;
+      /usr/bin/mc mb -p local/eagle-meet-recordings;
+      echo 'bucket ready';
+      exit 0;
+      "
+
+volumes:
+  minio-data: {}
